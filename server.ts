@@ -33,6 +33,8 @@ const app = express();
 const PORT = Number(process.env.PORT || 5175);
 // 站点对外访问地址：用于 SEO canonical / og:url / sitemap / robots，结尾不带斜杠。
 const SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/+$/, "");
+// 作品被删除 / 不存在时的跳转地址：默认返回站点首页；可配置为任意 URL（例如站点主页）。
+const DELETED_WORK_REDIRECT_URL = (process.env.DELETED_WORK_REDIRECT_URL || "/").trim();
 const AVATAR_UPLOAD_DIR = path.join(process.cwd(), "uploads", "avatars");
 if (!fs.existsSync(AVATAR_UPLOAD_DIR)) {
   fs.mkdirSync(AVATAR_UPLOAD_DIR, { recursive: true });
@@ -806,7 +808,14 @@ function renderReviewBlockedPage(work: AnyRow) {
 }
 
 function renderDeletedWorkRedirectPage() {
-  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2;url=/"><title>作品已删除 - 一闪·灵光</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#111827;background:radial-gradient(circle at 28% 18%,rgba(249,115,22,.16),transparent 28%),linear-gradient(135deg,#fff7ed 0%,#ffffff 46%,#f8fafc 100%);display:flex;align-items:center;justify-content:center;padding:28px}.wrap{width:min(560px,100%);text-align:center}.mark{position:relative;width:118px;height:118px;margin:0 auto 26px;border-radius:36px;background:linear-gradient(145deg,#ffffff,#fff7ed);border:1px solid rgba(249,115,22,.18);box-shadow:0 26px 70px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}.mark:before,.mark:after{content:"";position:absolute;border-radius:999px}.mark:before{width:58px;height:58px;border:10px solid #fb923c;border-top-color:#fed7aa;transform:rotate(-18deg)}.mark:after{width:18px;height:18px;background:#111827;box-shadow:34px 0 0 #111827;opacity:.82;transform:translateY(-2px)}.card{background:rgba(255,255,255,.84);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:32px;padding:34px 30px 30px;box-shadow:0 24px 80px rgba(15,23,42,.08)}.brand{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border-radius:999px;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;font-size:13px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;margin-bottom:18px}h1{margin:0;font-size:28px;line-height:1.25;letter-spacing:-.04em;font-weight:950;color:#111827}p{margin:14px auto 0;max-width:420px;color:#64748b;font-size:15px;line-height:1.8;font-weight:650}.count{margin-top:24px;display:inline-flex;align-items:center;gap:10px;color:#94a3b8;font-size:13px;font-weight:850}.dot{width:8px;height:8px;border-radius:999px;background:#f97316;box-shadow:0 0 0 6px rgba(249,115,22,.12);animation:pulse 1s ease-in-out infinite}@keyframes pulse{0%,100%{transform:scale(.82);opacity:.65}50%{transform:scale(1.08);opacity:1}}a{color:#ea580c;text-decoration:none;font-weight:900}@media(max-width:520px){.mark{width:96px;height:96px;border-radius:30px}.card{padding:28px 22px}h1{font-size:24px}}</style></head><body><main class="wrap"><div class="mark" aria-hidden="true"></div><section class="card"><div class="brand">一闪·灵光</div><h1>当前作品被删除，正在跳转一闪平台。</h1><p>页面将在 <span id="countdown">2</span> 秒后自动跳转到 <a href="/">首页</a>，你也可以点击链接立即前往。</p><div class="count"><span class="dot"></span><span>正在整理访问路径</span></div></section></main><script>(function(){var left=2;var el=document.getElementById('countdown');var timer=setInterval(function(){left-=1;if(el)el.textContent=String(Math.max(left,0));if(left<=0){clearInterval(timer);window.location.replace('/');}},1000);})();</script></body></html>`;
+  const redirectTarget = DELETED_WORK_REDIRECT_URL || "/";
+  let redirectLabel = "首页";
+  if (/^https?:\/\//i.test(redirectTarget)) {
+    try { redirectLabel = new URL(redirectTarget).host; } catch { redirectLabel = redirectTarget; }
+  }
+  const redirectAttr = redirectTarget.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c] || c));
+  const redirectJs = JSON.stringify(redirectTarget);
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="2;url=${redirectAttr}"><title>作品已删除 - 一闪·灵光</title><style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#111827;background:radial-gradient(circle at 28% 18%,rgba(249,115,22,.16),transparent 28%),linear-gradient(135deg,#fff7ed 0%,#ffffff 46%,#f8fafc 100%);display:flex;align-items:center;justify-content:center;padding:28px}.wrap{width:min(560px,100%);text-align:center}.mark{position:relative;width:118px;height:118px;margin:0 auto 26px;border-radius:36px;background:linear-gradient(145deg,#ffffff,#fff7ed);border:1px solid rgba(249,115,22,.18);box-shadow:0 26px 70px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}.mark:before,.mark:after{content:"";position:absolute;border-radius:999px}.mark:before{width:58px;height:58px;border:10px solid #fb923c;border-top-color:#fed7aa;transform:rotate(-18deg)}.mark:after{width:18px;height:18px;background:#111827;box-shadow:34px 0 0 #111827;opacity:.82;transform:translateY(-2px)}.card{background:rgba(255,255,255,.84);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:32px;padding:34px 30px 30px;box-shadow:0 24px 80px rgba(15,23,42,.08)}.brand{display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;border-radius:999px;background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;font-size:13px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;margin-bottom:18px}h1{margin:0;font-size:28px;line-height:1.25;letter-spacing:-.04em;font-weight:950;color:#111827}p{margin:14px auto 0;max-width:420px;color:#64748b;font-size:15px;line-height:1.8;font-weight:650}.count{margin-top:24px;display:inline-flex;align-items:center;gap:10px;color:#94a3b8;font-size:13px;font-weight:850}.dot{width:8px;height:8px;border-radius:999px;background:#f97316;box-shadow:0 0 0 6px rgba(249,115,22,.12);animation:pulse 1s ease-in-out infinite}@keyframes pulse{0%,100%{transform:scale(.82);opacity:.65}50%{transform:scale(1.08);opacity:1}}a{color:#ea580c;text-decoration:none;font-weight:900}@media(max-width:520px){.mark{width:96px;height:96px;border-radius:30px}.card{padding:28px 22px}h1{font-size:24px}}</style></head><body><main class="wrap"><div class="mark" aria-hidden="true"></div><section class="card"><div class="brand">一闪·灵光</div><h1>当前作品被删除，正在跳转一闪平台。</h1><p>页面将在 <span id="countdown">2</span> 秒后自动跳转到 <a href="${redirectAttr}">${redirectLabel}</a>，你也可以点击链接立即前往。</p><div class="count"><span class="dot"></span><span>正在整理访问路径</span></div></section></main><script>(function(){var left=2;var el=document.getElementById('countdown');var timer=setInterval(function(){left-=1;if(el)el.textContent=String(Math.max(left,0));if(left<=0){clearInterval(timer);window.location.replace(${redirectJs});}},1000);})();</script></body></html>`;
 }
 
 function injectPublicWorkLoadingOverlay(html: string) {
@@ -4106,6 +4115,34 @@ Sitemap: ${SITE_URL}/sitemap.xml
     const u = (ua || "").toLowerCase();
     return /(googlebot|baiduspider|bingbot|sogou|360spider|haosou|bytespider|yandex|duckduckbot|slurp|baidu|spider|bot\/|crawler|archiver|facebookexternalhit|twitterbot|linkedinbot|telegrambot|whatsapp|discordbot|semrush|ahrefs|mj12bot|petalbot)/i.test(u);
   }
+
+  // ============ 源码 / 配置文件访问保护 ============
+  // 开发模式下的 Vite 中间件、生产模式下的静态目录，都可能让源码、脚本、密钥文件被直接请求；
+  // 这里在它们之前统一拦截，开发与生产模式均返回 404。
+  const isProductionMode = process.env.NODE_ENV === "production";
+  // 两种模式都禁止：根目录下的点文件、服务端源码与 sourcemap、构建/依赖清单、文档、脚本、SQL、构建产物
+  const BLOCKED_ALWAYS = /^\/(?:\.[^/]+|server\.(?:ts|cjs|js|mjs)(?:\.map)?|vite\.config\.[cm]?[jt]s|tsconfig\.json|package(?:-lock)?\.json|[^/]*\.md|db\.json|metadata\.json|scripts|sql|docs|dist)(?:\/|$)/i;
+  // 仅生产模式禁止：前端源码与依赖目录（生产只应从 dist 提供静态资源）
+  const BLOCKED_PRODUCTION = /^\/(?:src|node_modules)(?:\/|$)/i;
+  // Vite 的 /@fs/ 绝对路径访问：生产模式整体禁止；开发模式仅禁止命中敏感文件名的请求
+  const BLOCKED_FS_PREFIX = /^\/@fs\//i;
+  const BLOCKED_FS_SENSITIVE = /\/(?:server\.(?:ts|cjs|js)|\.env[^/]*|scripts|sql|package(?:-lock)?\.json|[^/]*\.md)(?:\/|$)/i;
+  app.use((req, res, next) => {
+    let pathname = String(req.path || "/");
+    try {
+      pathname = decodeURIComponent(pathname);
+    } catch {
+      pathname = "";
+    }
+    const blocked = !pathname
+      || BLOCKED_ALWAYS.test(pathname)
+      || (isProductionMode && BLOCKED_PRODUCTION.test(pathname))
+      || (BLOCKED_FS_PREFIX.test(pathname) && (isProductionMode || BLOCKED_FS_SENSITIVE.test(pathname)));
+    if (blocked) {
+      return res.status(404).type("text/plain").send("Not Found");
+    }
+    next();
+  });
 
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

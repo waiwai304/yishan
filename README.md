@@ -33,6 +33,7 @@
 - **内容安全**：违禁词库、HTML 安全策略（严格 / 宽松模式，规则可编辑）、外链识别、作品公开审核流程。
 - **后台管理台**：用户与积分管理、作品审核、AI 模型管理（多模型、按模型计费）、生成历史、系统配置、管理员权限。
 - **账号安全**：bcrypt 密码散列、会话令牌、连续登录失败锁定与邮箱验证码解锁。
+- **源码保护**：开发 / 生产模式下均禁止通过 HTTP 访问 `server.ts`、`scripts/`、`sql/`、`.env` 等源码与配置文件（统一返回 404）。
 - **SEO 友好**：爬虫专属的 SSR 落地页、动态 `robots.txt` / `sitemap.xml`（自动收录公开作品）、JSON-LD 结构化数据。
 
 ## 界面截图
@@ -128,6 +129,7 @@ npm run db:demo
 | --- | --- | --- | --- |
 | `PORT` | 否 | 服务监听端口 | `5175` |
 | `SITE_URL` | 否 | 站点对外地址，用于 SEO canonical / og:url / sitemap / robots，结尾不带斜杠 | `http://localhost:<PORT>` |
+| `DELETED_WORK_REDIRECT_URL` | 否 | 作品被删除 / 不存在时公开页的跳转地址 | `/`（站点首页） |
 | `DB_HOST` | 否 | MySQL 地址 | `127.0.0.1` |
 | `DB_PORT` | 否 | MySQL 端口 | `3306` |
 | `DB_USER` | 否 | MySQL 用户名 | `root` |

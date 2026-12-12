@@ -30,6 +30,22 @@ export default defineConfig(() => {
       // 设置 DISABLE_HMR=true 可关闭热更新与文件监听（低配机器/容器内运行时节省 CPU）
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // 安全：开发服务器禁止对外提供密钥、服务端源码、脚本与 SQL
+      // （server.ts 中另有一层访问保护中间件，开发 / 生产模式均生效；此处仅作兜底，
+      //   清单保持保守，避免误伤 node_modules 内需要被加载的文件，例如 vite/dist/client）
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '*.{crt,pem}',
+          '**/.git/**',
+          '**/server.ts',
+          '**/server.cjs*',
+          '**/scripts/**',
+          '**/sql/**',
+          '**/db.json',
+        ],
+      },
     },
   };
 });
