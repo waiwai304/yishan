@@ -1,0 +1,70 @@
+# 一闪·灵光 - robots.txt
+# 同时适配 Google / Baidu / Bing / Sogou / 360 等主流搜索引擎
+
+User-agent: *
+Allow: /
+Allow: /w/
+Allow: /assets/
+Allow: /uploads/
+
+# 禁止索引接口/后台/敏感路径
+Disallow: /api/
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /server.ts
+Disallow: /dist/
+Disallow: /node_modules/
+Disallow: /sql/
+Disallow: /scripts/
+Disallow: /DEVELOPMENT_PLAN.md
+Disallow: /README.md
+Disallow: /uploads/avatars/
+
+# === 主流爬虫单独放行（强化收录）===
+User-agent: Googlebot
+Allow: /
+Allow: /w/
+Disallow: /api/
+
+User-agent: Googlebot-Mobile
+Allow: /
+Allow: /w/
+
+User-agent: Baiduspider
+Allow: /
+Allow: /w/
+Disallow: /api/
+
+User-agent: Baiduspider-image
+Allow: /
+Allow: /w/
+Allow: /uploads/
+
+User-agent: Baiduspider-render
+Allow: /
+
+User-agent: baiduspider-mobile
+Allow: /
+Allow: /w/
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Sogou web spider
+Allow: /
+
+User-agent: Sogou inst spider
+Allow: /
+
+User-agent: 360Spider
+Allow: /
+
+User-agent: HaosouSpider
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+# 站点地图（向搜索引擎提交全部URL）
+Sitemap: https://yishan.example.com/sitemap.xml
+Sitemap: https://yishan.example.com/sitemap_index.xml
